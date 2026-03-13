@@ -1,0 +1,363 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{padding:1.5rem 1rem;font-family:var(--font-sans)}
+.top{display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1rem}
+.bottle-side{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:140px}
+.bottle{width:90px;height:130px;background:var(--color-background-secondary);border-radius:12px 12px 8px 8px;border:0.5px solid var(--color-border-tertiary);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12px}
+.bottle-cap{width:54px;height:18px;background:var(--color-background-tertiary);border-radius:4px 4px 0 0;position:absolute;top:0;left:50%;transform:translateX(-50%);border:0.5px solid var(--color-border-secondary)}
+.bottle-label{width:72px;height:70px;background:#1B4332;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.bottle-brand{color:#C4963C;font-size:9px;font-weight:500;letter-spacing:0.05em}
+.bottle-sub{color:rgba(255,255,255,0.6);font-size:7px;letter-spacing:0.03em}
+.qr-box{width:28px;height:28px;background:white;border-radius:3px;padding:3px;position:absolute;bottom:14px;right:-2px;box-shadow:0 1px 4px rgba(0,0,0,0.15)}
+.qr-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;width:100%;height:100%}
+.qr-grid span{border-radius:1px}
+.scan-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:transparent;color:var(--color-text-primary);cursor:pointer;transition:background 0.15s}
+.scan-btn:hover{background:var(--color-background-secondary)}
+.scan-icon{width:16px;height:16px;border:2px solid currentColor;border-radius:3px;position:relative;flex-shrink:0}
+.scan-icon::before{content:'';position:absolute;top:2px;left:2px;right:2px;height:1.5px;background:currentColor}
+.batch-id{font-size:11px;color:var(--color-text-secondary);letter-spacing:0.06em;text-align:center}
+.result-panel{flex:1;min-width:260px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;display:none}
+.result-panel.visible{display:block}
+.panel-header{background:#1B4332;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.panel-header-icon{width:28px;height:28px;background:rgba(255,255,255,0.15);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.verified-check{width:14px;height:14px;border:2px solid #C4963C;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center}
+.verified-check::after{content:'';width:6px;height:3px;border-left:2px solid #C4963C;border-bottom:2px solid #C4963C;transform:rotate(-45deg) translate(1px,-1px)}
+.panel-title{color:white;font-size:14px;font-weight:500}
+.panel-subtitle{color:rgba(255,255,255,0.6);font-size:11px;margin-top:1px}
+.rows{padding:0 16px}
+.row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.row:last-child{border-bottom:none}
+.row-icon{width:32px;height:32px;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.row-body{flex:1}
+.row-label{font-size:11px;color:var(--color-text-secondary);letter-spacing:0.04em;text-transform:uppercase;margin-bottom:3px}
+.row-value{font-size:14px;color:var(--color-text-primary);font-weight:500;line-height:1.4}
+.row-sub{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.badge-green{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:var(--border-radius-md);font-weight:500;background:#EAF3DE;color:#3B6D11}
+.coa-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--color-text-info);cursor:pointer;text-decoration:underline;margin-top:4px;background:none;border:none;padding:0;font-family:var(--font-sans)}
+.coa-link:hover{opacity:0.75}
+.pct-bar-wrap{margin-top:6px;height:6px;background:var(--color-background-tertiary);border-radius:3px;overflow:hidden;width:100%}
+.pct-bar{height:100%;border-radius:3px;background:#2D6A4F;transition:width 1s ease}
+.farm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{font-size:11px;padding:3px 9px;border-radius:100px;border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary)}
+.photos{display:flex;gap:6px;margin-top:6px}
+.photo-thumb{width:52px;height:40px;border-radius:6px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--color-text-tertiary);text-align:center;line-height:1.3}
+.scanning{display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;gap:12px;flex:1;min-width:260px}
+.scanning.active{display:flex}
+.scan-ring{width:56px;height:56px;border:3px solid var(--color-border-tertiary);border-top-color:#2D6A4F;border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scan-text{font-size:13px;color:var(--color-text-secondary)}
+
+/* COA overlay */
+.coa-overlay{display:none;margin-top:1rem;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.coa-overlay.visible{display:block}
+.coa-overlay-header{background:#1B4332;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+.coa-overlay-title{color:white;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
+.coa-close{background:rgba(255,255,255,0.15);border:none;color:white;cursor:pointer;font-size:13px;padding:4px 10px;border-radius:var(--border-radius-md);font-family:var(--font-sans)}
+.coa-close:hover{background:rgba(255,255,255,0.25)}
+.coa-body{padding:1rem}
+
+/* COA internals */
+.coa-topbar{background:#1B4332;padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;border-radius:var(--border-radius-md);margin-bottom:1rem}
+.coa-brand{color:#C4963C;font-size:16px;font-weight:500}
+.coa-brand span{color:rgba(255,255,255,0.65);font-size:10px;display:block;margin-top:2px;letter-spacing:0.04em;font-weight:400}
+.coa-stamp-badge{background:rgba(255,255,255,0.12);border:0.5px solid rgba(255,255,255,0.25);border-radius:var(--border-radius-md);padding:5px 10px;display:inline-block;text-align:right}
+.coa-stamp-label{color:rgba(255,255,255,0.55);font-size:9px;letter-spacing:0.06em}
+.coa-stamp-id{color:#fff;font-size:12px;font-weight:500;letter-spacing:0.04em;margin-top:1px}
+.coa-meta-grid{display:grid;grid-template-columns:repeat(4,1fr);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;margin-bottom:1rem}
+.meta-cell{padding:10px 14px;border-right:0.5px solid var(--color-border-tertiary)}
+.meta-cell:last-child{border-right:none}
+.meta-label{font-size:9px;color:var(--color-text-secondary);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:3px}
+.meta-value{font-size:12px;color:var(--color-text-primary);font-weight:500}
+.csec{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;margin-bottom:1rem}
+.csec-head{padding:8px 14px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);font-size:11px;font-weight:500;color:var(--color-text-primary);letter-spacing:0.04em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.csec-icon{width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ctable{width:100%;border-collapse:collapse;font-size:12px}
+.ctable th{font-size:9px;letter-spacing:0.07em;text-transform:uppercase;color:var(--color-text-secondary);padding:7px 14px;text-align:left;border-bottom:0.5px solid var(--color-border-tertiary);font-weight:400}
+.ctable td{padding:8px 14px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:middle}
+.ctable tr:last-child td{border-bottom:none}
+.ctable tr:hover td{background:var(--color-background-secondary)}
+.pass{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:2px 7px;border-radius:100px;background:#EAF3DE;color:#3B6D11;font-weight:500}
+.val-strong{font-weight:500}
+.val-muted{color:var(--color-text-secondary);font-size:11px}
+.two-col-coa{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.info-block{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden}
+.info-head{padding:8px 14px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);font-size:11px;font-weight:500;letter-spacing:0.04em;text-transform:uppercase}
+.info-rows{padding:0 14px}
+.info-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px;gap:10px}
+.info-row:last-child{border-bottom:none}
+.info-key{color:var(--color-text-secondary)}
+.info-val{font-weight:500;text-align:right}
+.sign-bar{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:14px 18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:1rem}
+.sign-block{display:flex;flex-direction:column;gap:3px}
+.sign-label{font-size:9px;letter-spacing:0.07em;text-transform:uppercase;color:var(--color-text-secondary)}
+.sign-line{width:110px;height:24px;border-bottom:0.5px solid var(--color-border-secondary);margin-bottom:2px;position:relative;overflow:hidden}
+.sig-svg{position:absolute;bottom:3px;left:0}
+.sign-name{font-size:12px;font-weight:500}
+.sign-title{font-size:10px;color:var(--color-text-secondary)}
+.verified-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:100px;background:#EAF3DE;color:#3B6D11;font-size:11px;font-weight:500}
+.dot-green{width:6px;height:6px;border-radius:50%;background:#3B6D11;flex-shrink:0}
+.disc{font-size:10px;color:var(--color-text-tertiary);line-height:1.6;padding:10px 14px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md)}
+
+@media(max-width:520px){
+  .top{flex-direction:column;align-items:center}
+  .result-panel,.scanning{width:100%}
+  .coa-meta-grid{grid-template-columns:1fr 1fr}
+  .meta-cell:nth-child(2){border-right:none}
+  .meta-cell:nth-child(3){border-right:0.5px solid var(--color-border-tertiary)}
+  .two-col-coa{grid-template-columns:1fr}
+  .ctable th:nth-child(4),.ctable td:nth-child(4){display:none}
+}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="bottle-side">
+      <div class="bottle">
+        <div class="bottle-cap"></div>
+        <div class="bottle-label">
+          <span class="bottle-brand">GutClear™</span>
+          <span class="bottle-sub">300 Softgels</span>
+          <span class="bottle-sub">150-Day Supply</span>
+        </div>
+        <div class="qr-box"><div class="qr-grid" id="qrGrid"></div></div>
+      </div>
+      <span class="batch-id">BATCH · GC-2025-0312</span>
+      <button class="scan-btn" onclick="scanQR()">
+        <div class="scan-icon"></div>
+        Scan QR code
+      </button>
+    </div>
+
+    <div class="result-panel" id="panel">
+      <div class="panel-header">
+        <div class="panel-header-icon"><div class="verified-check"></div></div>
+        <div>
+          <div class="panel-title">Batch verified</div>
+          <div class="panel-subtitle">GC-2025-0312 · Authenticated</div>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <div class="row-icon" style="background:#EAF3DE">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="#3B6D11" stroke-width="1.5"/><path d="M5 8l2 2 4-4" stroke="#3B6D11" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="row-body">
+            <div class="row-label">Manufacturing date</div>
+            <div class="row-value">March 12, 2025</div>
+            <div class="row-sub">GMP-certified facility · Camarillo, CA</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-icon" style="background:#FAEEDA">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#854F0B" stroke-width="1.5"/><path d="M8 5v3.5l2 1" stroke="#854F0B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="row-body">
+            <div class="row-label">Carvacrol percentage</div>
+            <div class="row-value">73.4% <span style="font-size:12px;font-weight:400;color:var(--color-text-secondary)">— this batch</span></div>
+            <div class="pct-bar-wrap"><div class="pct-bar" id="pctBar" style="width:0%"></div></div>
+            <div class="row-sub" style="margin-top:4px">Minimum guaranteed: 70% &nbsp;<span class="badge-green">Exceeds spec</span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-icon" style="background:#E6F1FB">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 13l2.5-6 2.5 3 2-2 3 5H3z" stroke="#185FA5" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="row-body">
+            <div class="row-label">Oregano source</div>
+            <div class="row-value">Origanum vulgare · Türkiye</div>
+            <div class="farm-chips">
+              <span class="chip">Aegean highlands</span>
+              <span class="chip">Altitude 900m+</span>
+              <span class="chip">Wild-harvested</span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-icon" style="background:#EEEDFE">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 2h8v12H4z" stroke="#534AB7" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 6h4M6 9h4" stroke="#534AB7" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="row-body">
+            <div class="row-label">Certificate of analysis</div>
+            <div class="row-value">Full COA — third-party tested</div>
+            <button class="coa-link" onclick="toggleCOA()">View COA PDF ↗</button>
+            <div class="row-sub">Tested by: NSF International · Mar 2025</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-icon" style="background:#EAF3DE">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="12" height="9" rx="1.5" stroke="#3B6D11" stroke-width="1.5"/><path d="M5 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1" stroke="#3B6D11" stroke-width="1.5"/></svg>
+          </div>
+          <div class="row-body">
+            <div class="row-label">Facility photos</div>
+            <div class="photos">
+              <div class="photo-thumb">Filling<br>line</div>
+              <div class="photo-thumb">QC<br>lab</div>
+              <div class="photo-thumb">Clean<br>room</div>
+              <div class="photo-thumb">+4<br>more</div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-icon" style="background:#FCEBEB">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="#A32D2D" stroke-width="1.5"/><path d="M8 5v4M8 11v.5" stroke="#A32D2D" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="row-body">
+            <div class="row-label">Expiry date</div>
+            <div class="row-value">March 2027</div>
+            <span class="badge-green" style="margin-top:4px">24 months remaining</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scanning" id="scanning">
+      <div class="scan-ring"></div>
+      <div class="scan-text">Verifying batch on chain…</div>
+    </div>
+  </div>
+
+  <!-- COA inline panel -->
+  <div class="coa-overlay" id="coaOverlay">
+    <div class="coa-overlay-header">
+      <div class="coa-overlay-title">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 1h8v12H3z" stroke="#C4963C" stroke-width="1.2" stroke-linejoin="round"/><path d="M5 5h4M5 7.5h4M5 10h2" stroke="#C4963C" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Certificate of Analysis — Batch GC-2025-0312
+      </div>
+      <button class="coa-close" onclick="toggleCOA()">✕ Close</button>
+    </div>
+    <div class="coa-body">
+
+      <div class="coa-topbar">
+        <div class="coa-brand">Gut<em style="font-style:italic;color:#d4aa5a">Clear</em>™<span>Certificate of Analysis — Official Document</span></div>
+        <div class="coa-stamp-badge"><div class="coa-stamp-label">BATCH NUMBER</div><div class="coa-stamp-id">GC-2025-0312</div></div>
+      </div>
+
+      <div class="coa-meta-grid">
+        <div class="meta-cell"><div class="meta-label">Product</div><div class="meta-value">Digestive Balance Formula</div></div>
+        <div class="meta-cell"><div class="meta-label">Mfg date</div><div class="meta-value">12 Mar 2025</div></div>
+        <div class="meta-cell"><div class="meta-label">Expiry</div><div class="meta-value">Mar 2027</div></div>
+        <div class="meta-cell"><div class="meta-label">Tested by</div><div class="meta-value">NSF International</div></div>
+      </div>
+
+      <div class="csec">
+        <div class="csec-head">
+          <div class="csec-icon" style="background:#FAEEDA"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="#854F0B" stroke-width="1.2"/><path d="M6 3.5v3l1.5 1" stroke="#854F0B" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+          Active ingredient assay
+        </div>
+        <table class="ctable">
+          <thead><tr><th style="width:28%">Ingredient</th><th>Spec</th><th>Result</th><th>Method</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr style="background:var(--color-background-secondary)"><td><span class="val-strong">Carvacrol</span><br><span class="val-muted">from Oil of Oregano</span></td><td>≥ 70.0%</td><td><span class="val-strong">73.4%</span></td><td>HPLC-UV</td><td><span class="pass">✓ Pass</span></td></tr>
+            <tr><td><span class="val-strong">Oil of Oregano</span><br><span class="val-muted">6:1 extract</span></td><td>195–205 mg</td><td>200 mg</td><td>Gravimetric</td><td><span class="pass">✓ Pass</span></td></tr>
+            <tr><td><span class="val-strong">Thymol</span></td><td>Present</td><td>Confirmed</td><td>GC-MS</td><td><span class="pass">✓ Pass</span></td></tr>
+            <tr><td><span class="val-strong">Black Seed Oil</span><br><span class="val-muted">Nigella sativa</span></td><td>98–102 mg</td><td>100 mg</td><td>Gravimetric</td><td><span class="pass">✓ Pass</span></td></tr>
+            <tr><td><span class="val-strong">Thymoquinone</span></td><td>Present</td><td>Confirmed</td><td>HPLC</td><td><span class="pass">✓ Pass</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="csec">
+        <div class="csec-head">
+          <div class="csec-icon" style="background:#FCEBEB"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1.5l1 3.5h3.5l-2.8 2 1 3.5L6 8.5l-2.7 2 1-3.5L1.5 5H5z" stroke="#A32D2D" stroke-width="1.1" stroke-linejoin="round"/></svg></div>
+          Microbial &amp; contaminant testing
+        </div>
+        <table class="ctable">
+          <thead><tr><th style="width:28%">Test</th><th>Limit</th><th>Result</th><th>Method</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Total aerobic count</td><td>&lt; 1,000 CFU/g</td><td>&lt; 10 CFU/g</td><td>USP &lt;2021&gt;</td><td><span class="pass">✓ Pass</span></td></tr>
+            <tr><td>Yeast &amp; mold</td><td>&lt; 100 CFU/g</td><td>&lt; 10 CFU/g</td><td>USP &lt;2021&gt;</td><td><span class="pass">✓ Pass</span></td></tr>
+            <tr><td>E. coli</td><td>Absent / 10g</td><td>Not detected</td><td>USP &lt;2022&gt;</td><td><span class="pass">✓ Pass</span></td></tr>
+            <tr><td>Salmonella spp.</td><td>Absent / 25g</td><td>Not detected</td><td>USP &lt;2022&gt;</td><td><span class="pass">✓ Pass</span></td></tr>
+            <tr><td>Aflatoxins (B1,B2,G1,G2)</td><td>&lt; 4 ppb total</td><td>&lt; 0.5 ppb</td><td>ELISA</td><td><span class="pass">✓ Pass</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="csec">
+        <div class="csec-head">
+          <div class="csec-icon" style="background:#E6F1FB"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 10l2.5-6 2 3 1.5-2 2 5H2z" stroke="#185FA5" stroke-width="1.1" stroke-linejoin="round"/></svg></div>
+          Heavy metals &amp; pesticides
+        </div>
+        <table class="ctable">
+          <thead><tr><th style="width:28%">Test</th><th>Limit</th><th>Result</th><th>Method</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Lead (Pb)</td><td>&lt; 0.5 ppm</td><td>&lt; 0.01 ppm</td><td>ICP-MS</td><td><span class="pass">✓ Pass</span></td></tr>
+            <tr><td>Arsenic (As)</td><td>&lt; 1.5 ppm</td><td>&lt; 0.02 ppm</td><td>ICP-MS</td><td><span class="pass">✓ Pass</span></td></tr>
+            <tr><td>Cadmium (Cd)</td><td>&lt; 0.3 ppm</td><td>&lt; 0.01 ppm</td><td>ICP-MS</td><td><span class="pass">✓ Pass</span></td></tr>
+            <tr><td>Mercury (Hg)</td><td>&lt; 0.1 ppm</td><td>&lt; 0.005 ppm</td><td>ICP-MS</td><td><span class="pass">✓ Pass</span></td></tr>
+            <tr><td>Pesticide residues</td><td>EU MRL compliant</td><td>Not detected</td><td>GC-MS/MS</td><td><span class="pass">✓ Pass</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="two-col-coa">
+        <div class="info-block">
+          <div class="info-head">Physical &amp; appearance</div>
+          <div class="info-rows">
+            <div class="info-row"><span class="info-key">Form</span><span class="info-val">Oval softgel</span></div>
+            <div class="info-row"><span class="info-key">Colour</span><span class="info-val">Amber / golden</span></div>
+            <div class="info-row"><span class="info-key">Fill weight</span><span class="info-val">320 mg ± 5%</span></div>
+            <div class="info-row"><span class="info-key">Disintegration</span><span class="info-val">&lt; 30 min</span></div>
+          </div>
+        </div>
+        <div class="info-block">
+          <div class="info-head">Facility &amp; compliance</div>
+          <div class="info-rows">
+            <div class="info-row"><span class="info-key">Facility</span><span class="info-val">Camarillo, CA</span></div>
+            <div class="info-row"><span class="info-key">GMP cert.</span><span class="info-val">NSF/ANSI 455-2</span></div>
+            <div class="info-row"><span class="info-key">Non-GMO</span><span class="info-val">Verified</span></div>
+            <div class="info-row"><span class="info-key">Allergens</span><span class="info-val">None detected</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sign-bar">
+        <div class="sign-block">
+          <div class="sign-label">QC Director</div>
+          <div class="sign-line"><svg class="sig-svg" width="100" height="20" viewBox="0 0 100 20" fill="none"><path d="M4 15C14 6 18 17 28 9c8-6 12 7 24 2 10-4 14 6 26 1 8-4 12 5 18 2" stroke="var(--color-text-secondary)" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></div>
+          <div class="sign-name">Dr. Sarah Chen</div>
+          <div class="sign-title">QC Director</div>
+        </div>
+        <div class="sign-block">
+          <div class="sign-label">Third-party lab</div>
+          <div class="sign-line"><svg class="sig-svg" width="100" height="20" viewBox="0 0 100 20" fill="none"><path d="M4 13C16 4 22 16 34 8c10-6 16 8 28 2 10-5 18 7 28 3 6-3 8 5 6 5" stroke="var(--color-text-secondary)" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></div>
+          <div class="sign-name">NSF International</div>
+          <div class="sign-title">Lab Analyst · #NL-8821</div>
+        </div>
+        <div class="sign-block">
+          <div class="sign-label">Document status</div>
+          <div style="margin-top:6px"><div class="verified-pill"><div class="dot-green"></div>All tests passed</div></div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:5px">Issued: 18 Mar 2025</div>
+        </div>
+      </div>
+
+      <div class="disc">This Certificate of Analysis is issued for GutClear™ Digestive Balance Formula, Batch GC-2025-0312. Results apply only to the tested batch. Testing performed in accordance with USP, ISO 17025, and NSF/ANSI 455-2 standards.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const qrPattern=[1,0,1,1,0,0,1,0,1,0,1,1,0,1,1,1,0,1,0,1,0,0,1,1,0];
+const grid=document.getElementById('qrGrid');
+qrPattern.forEach(v=>{const s=document.createElement('span');s.style.cssText=`background:${v?'#1B4332':'transparent'};border-radius:1px`;grid.appendChild(s)});
+
+function scanQR(){
+  const panel=document.getElementById('panel');
+  const scanning=document.getElementById('scanning');
+  panel.classList.remove('visible');
+  scanning.classList.add('active');
+  setTimeout(()=>{
+    scanning.classList.remove('active');
+    panel.classList.add('visible');
+    setTimeout(()=>{document.getElementById('pctBar').style.width='73.4%'},100);
+  },1400);
+}
+
+function toggleCOA(){
+  const overlay=document.getElementById('coaOverlay');
+  const isVisible=overlay.classList.contains('visible');
+  overlay.classList.toggle('visible');
+  if(!isVisible) overlay.scrollIntoView({behavior:'smooth',block:'start'});
+}
+</script>
